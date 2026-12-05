@@ -4,67 +4,180 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sistem Pakar Cabai | Demo Final</title>
+<meta name="description" content="Demo konsultasi sistem pakar cabai: pilih gejala, jalankan forward chaining, lihat jejak aturan dan rekap pengujian U01 sampai U16.">
+<link href="https://api.fontshare.com/v2/css?f[]=ranade@400,500,600&f[]=gambarino@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1a3540;--muted:#607781;--teal:#096f70;--border:#d5e3e4;--paper:#fff;--bg:#f4f8f7;--light:#e7f4f1}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-main{max-width:1220px;margin:auto;padding:22px}h1{font-size:27px;letter-spacing:-.03em;margin:0}h2{font-size:17px;margin:0 0 9px}h3{font-size:14px;margin:11px 0 4px}
-p{margin:7px 0}.muted{color:var(--muted)}.small{font-size:12px}.tag{font-size:11px;border:1px solid var(--border);padding:4px 9px;border-radius:20px;background:var(--paper)}
-header{margin-bottom:17px}.intro{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.card{background:var(--paper);border:1px solid var(--border);border-radius:13px;padding:17px;margin:13px 0;box-shadow:0 2px 8px #18413b08}
-.note{border-left:3px solid #0e8884;background:var(--light);padding:11px 13px;border-radius:5px}
-.layout{display:grid;grid-template-columns:minmax(340px,1.12fr) minmax(320px,1fr);gap:15px}
-.symptoms{display:grid;grid-template-columns:1fr 1fr;gap:7px}.symptom{border:1px solid var(--border);padding:9px;border-radius:8px;background:#fcfefe;min-width:0}
-.symptom label{display:block;min-height:37px;font-size:12px}.symptom strong{color:var(--teal)}select{width:100%;padding:7px;border:1px solid #becdd0;border-radius:6px;background:white;color:var(--ink)}
-button{background:#fff;color:var(--teal);border:1px solid #b4d7d1;border-radius:7px;padding:9px 12px;cursor:pointer;font:inherit;font-weight:550}
-button.primary{background:var(--teal);color:white;border-color:var(--teal)}button:disabled{opacity:.55;cursor:wait}
-button:hover:not(:disabled){filter:brightness(.96)}.buttons{display:flex;flex-wrap:wrap;gap:6px}
-.status{background:#e7f4ea;padding:9px 12px;border-radius:7px;font-weight:650}.status.error{background:#ffede7;color:#9d382c}.status.wait{background:#edf4f6}
-.resultitem{border:1px solid var(--border);border-radius:8px;padding:9px;margin:7px 0}
-.round{border-left:3px solid #35a6a4;background:#f2fbfa;padding:8px 10px;margin:7px 0}
-pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:7px;background:#183744;color:#e4f5fa;font:12px/1.55 ui-monospace,Consolas,monospace;padding:12px;max-height:240px}
-.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:760px;font-size:12px}th,td{border:1px solid var(--border);padding:8px;vertical-align:top;text-align:left}th{background:var(--light);white-space:nowrap}td{max-width:280px}
-.controls{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}details{margin-top:9px}summary{cursor:pointer;color:var(--teal)}
-@media(max-width:850px){.layout{grid-template-columns:1fr}}@media(max-width:520px){.symptoms{grid-template-columns:1fr}main{padding:12px}h1{font-size:21px}}
-@media print{button,.buttons,.no-print{display:none!important}body{background:white}.card{box-shadow:none;border:0;padding:6px}main{max-width:100%}}
+/* Hallmark · shape: app screen · genre: atmospheric · theme: Bloom (deal 2/3, seed demo-konsultasi-sistem-pakar-df6a·ab4ffe01·2026-12-05·r0) · redesign: full
+ * nav: top bar, kept shell · signature: symptom grid as cased spines, trace as lane clips · states: loading, empty, error
+ * axes: light/grotesk-sans/warm · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, a workbench has no argument to disagree with; led with the symptom grid as the tool's own object instead of a greeting */
+/* Hallmark · finish-review: subagent, fix · 4 findings · 4 resolved · pre darkened on the reviewer's old-page note · re-sweep clean: 0 FAIL 0 REFLEX 0 WARN */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(97% 0.010 72); --color-paper-2: oklch(94.6% 0.013 70); --color-paper-3: oklch(91.5% 0.016 66);
+  --color-ink: oklch(21% 0.024 40); --color-ink-2: oklch(31% 0.022 46); --color-muted: oklch(49% 0.02 56);
+  --color-rule: oklch(88% 0.014 64); --color-sheet: oklch(98.7% 0.007 78);
+  --color-accent: oklch(53% 0.145 36); --color-accent-2: oklch(66% 0.10 55); --color-accent-soft: oklch(53% 0.145 36 / 0.11);
+  --color-accent-ink: oklch(98.5% 0.008 72); --color-focus: oklch(53% 0.145 36);
+  --lane-1: oklch(50% 0.04 55); --lane-2: oklch(48% 0.105 28); --lane-3: oklch(70% 0.115 72); --lane-4: oklch(65% 0.085 12);
+  --grid-16: oklch(21% 0.024 40 / 0.035); --grid-beat: oklch(21% 0.024 40 / 0.075); --grid-bar: oklch(21% 0.024 40 / 0.15); --grid-row: oklch(21% 0.024 40 / 0.045);
+  --rubber: oklch(55% 0.15 34); --rubber-hi: oklch(66% 0.125 42); --rubber-lo: oklch(43% 0.125 31);
+  --umber: oklch(30% 0.03 45); --bezel: oklch(92.5% 0.014 68); --case: oklch(93.5% 0.012 70);
+  --hi: oklch(99.6% 0.006 80 / 0.75); --shade-1: oklch(21% 0.024 40 / 0.08); --shade-2: oklch(21% 0.024 40 / 0.16); --shade-3: oklch(30% 0.06 40 / 0.28);
+  --font-display: "Ranade", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Gambarino", Georgia, serif; --font-code: "Geist Mono", ui-monospace, monospace;
+  --radius-card: 18px; --radius-inner: 10px; --radius-clip: 6px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(21% 0.024 40 / 0.06), 0 18px 36px -18px oklch(21% 0.024 40 / 0.26);
+  --shadow-lift: 0 2px 4px oklch(21% 0.024 40 / 0.07), 0 36px 72px -32px oklch(45% 0.1 40 / 0.34);
+  --tracking-display: -0.024em; --display-weight: 600;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight, 700); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { max-width: 20ch; font-size: var(--text-display); } h2 { max-width: 30ch; font-size: var(--text-section); } h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; }
+.lead { font-size: var(--text-lead); line-height: 1.45; max-width: 52ch; }
+p { margin: 0; text-wrap: pretty; }
+p:not([class]) { max-width: 65ch; }
+img, video { max-width: 100%; height: auto; display: block; }
+svg { display: block; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
+.num, .figure, td.num { font-variant-numeric: tabular-nums; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+@media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+.bloom { position: fixed; z-index: 0; pointer-events: none; border-radius: 50%; }
+.bloom--a { width: 30vw; height: 30vw; top: -8vw; right: -6vw; background: radial-gradient(circle, color-mix(in oklab, var(--color-accent) 8%, transparent), transparent 70%); }
+.bloom--b { width: 28vw; height: 28vw; bottom: -8vw; left: -6vw; background: radial-gradient(circle, color-mix(in oklab, var(--color-accent-2) 5%, transparent), transparent 70%); }
+.grain { position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+main { position: relative; z-index: 1; padding-bottom: var(--space-xl); }
+header { padding-top: var(--space-lg); }
+.intro { display: flex; gap: var(--space-md); align-items: end; justify-content: space-between; flex-wrap: wrap; }
+.intro h2 { margin-bottom: var(--space-2xs); }
+.byline { margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
+.meta { font-family: var(--font-outlier); font-size: var(--text-xl); line-height: 1.3; color: var(--color-ink); max-width: 40ch; }
+.note { margin-top: var(--space-md); background: var(--color-paper-2); border-radius: var(--radius-inner); padding: var(--space-sm) var(--space-md); }
+.note b { font-weight: 600; }
+.card { background: var(--color-sheet); border-radius: var(--radius-card); padding: var(--space-lg); margin-block: var(--space-md); box-shadow: var(--shadow-card); }
+.card > h2 { margin-bottom: var(--space-xs); }
+.card > p { margin-bottom: var(--space-sm); }
+.card > .intro { margin-bottom: var(--space-sm); }
+.muted { color: var(--color-muted); }
+.small { font-size: var(--text-sm); }
+button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 40px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); font: 500 var(--text-sm)/1 var(--font-body); white-space: nowrap; cursor: pointer; box-shadow: 0 0 0 1px var(--shade-1), 0 8px 18px -10px var(--shade-2), inset 0 1px 0 var(--hi); transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+button:hover { background: var(--color-paper-2); }
+button:active { transform: translateY(1px); }
+button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; background: var(--color-paper-3); color: var(--color-muted); box-shadow: 0 0 0 1px var(--shade-1), inset 0 1px 0 var(--hi); }
+button[aria-busy="true"] { cursor: progress; }
+button.primary { background: var(--color-sheet); color: var(--color-ink); box-shadow: 0 0 0 1px var(--shade-1), 0 8px 18px -10px var(--shade-2), inset 0 1px 0 var(--hi); }
+button.primary:hover { background: var(--color-paper-2); transform: translateY(-1px); box-shadow: 0 0 0 1px var(--shade-1), 0 12px 24px -12px var(--shade-2), inset 0 1px 0 var(--hi); }
+button.primary:active { transform: translateY(1px); }
+.rec { width: 28px; height: 28px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 50% 30%, var(--bezel), var(--color-paper-3)); box-shadow: inset 0 2px 3px var(--shade-2), 0 1px 0 var(--hi); }
+.rec__cap { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(120% 110% at 50% 18%, var(--rubber-hi), var(--rubber) 48%, var(--rubber-lo)); box-shadow: inset 0 1px 0.5px var(--hi), 0 5px 9px -3px var(--shade-3); }
+.buttons { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
+form .controls { margin-top: var(--space-sm); }
+.controls.no-print { margin-block: var(--space-sm); }
+.layout { position: relative; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: var(--space-md); row-gap: var(--space-md); margin-block: var(--space-md); padding: var(--space-md); }
+.layout::before, .grid-crop { --beat: 40px; --row: 14px; background-image: linear-gradient(to right, var(--grid-bar) 1px, transparent 1px), linear-gradient(to right, var(--grid-beat) 1px, transparent 1px), linear-gradient(to right, var(--grid-16) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-row) 1px, transparent 1px); background-size: calc(var(--beat) * 4) 100%, var(--beat) 100%, calc(var(--beat) / 4) 100%, 100% var(--row); }
+.layout::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, var(--color-ink) 55%, transparent 100%); mask-image: radial-gradient(120% 90% at 50% 0%, var(--color-ink) 55%, transparent 100%); }
+.grid-crop { height: 48px; margin-top: var(--space-md); border-radius: var(--radius-inner); -webkit-mask-image: linear-gradient(to right, transparent, var(--color-ink) 15%, var(--color-ink) 85%, transparent); mask-image: linear-gradient(to right, transparent, var(--color-ink) 15%, var(--color-ink) 85%, transparent); }
+.layout > .card { position: relative; z-index: 1; margin-block: 0; }
+.symptoms { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-md); row-gap: var(--space-xs); }
+.symptom { background: var(--case); border-radius: var(--radius-inner); padding: var(--space-sm); min-width: 0; }
+.symptom label { display: block; min-height: 40px; font-size: var(--text-sm); line-height: 1.45; color: var(--color-ink-2); }
+.symptom strong { color: var(--color-accent); font-weight: 600; }
+.symptom select { margin-top: var(--space-xs); }
+select { width: 100%; min-height: 40px; padding: 0 var(--space-sm); border: 1px solid var(--color-muted); border-radius: var(--radius-inner); background: var(--color-sheet); color: var(--color-ink); outline: 2px solid transparent; outline-offset: -2px; }
+select:hover { border-color: var(--color-ink-2); }
+select:focus-visible { outline-color: var(--color-focus); }
+.status { background: color-mix(in oklab, var(--color-success) 12%, var(--color-sheet)); border-radius: var(--radius-inner); padding: var(--space-xs) var(--space-sm); font-weight: 600; }
+.status.wait { background: var(--color-paper-2); }
+.status.error { background: color-mix(in oklab, var(--color-error) 10%, var(--color-sheet)); }
+.resultitem, .round { border-radius: var(--radius-clip); background: linear-gradient(color-mix(in oklab, var(--c) 18%, var(--color-sheet)), color-mix(in oklab, var(--c) 28%, var(--color-sheet))); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 42%, transparent), inset 0 1px 0 var(--hi); padding: var(--space-xs) var(--space-sm); margin: var(--space-xs) 0; }
+.resultitem { --c: var(--lane-2); }
+.round { --c: var(--lane-1); }
+.resultitem p { margin-top: var(--space-2xs); }
+#result > h3 { margin-block: var(--space-md) var(--space-xs); }
+#result > p { margin-block: var(--space-xs); }
+#u02 > p { margin-block: var(--space-xs); }
+pre { overflow: auto; white-space: pre-wrap; overflow-wrap: break-word; border-radius: var(--radius-inner); background: var(--color-umber); color: var(--color-paper); font: 0.75rem/1.55 var(--font-code); padding: var(--space-sm); max-height: 240px; margin: 0; }
+details { margin-top: var(--space-xs); }
+details pre { margin-top: var(--space-xs); }
+summary { cursor: pointer; color: var(--color-accent); font-weight: 500; }
+summary:hover { text-decoration: underline; }
+.tablewrap { overflow: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: var(--text-sm); border-top: 1px solid var(--color-rule); }
+th, td { padding: var(--space-xs); vertical-align: top; text-align: left; border-bottom: 1px solid var(--color-rule); }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+th { white-space: nowrap; font-weight: 500; color: var(--color-muted); }
+td { max-width: 280px; overflow-wrap: break-word; }
+.progress { font: 500 var(--text-md)/1.2 var(--font-body); color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.colophon { border-top: 1px solid var(--color-rule); padding-top: var(--space-md); margin-top: var(--space-md); }
+@media (max-width: 60rem) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 40rem) { .symptoms { grid-template-columns: minmax(0, 1fr); } .card { padding: var(--space-md); } .layout { padding: 0; } }
+@media print { button, .buttons, .no-print { display: none !important; } body { background: var(--color-sheet); } .bloom, .grain, .grid-crop { display: none; } .layout::before { display: none; } .card { box-shadow: none; padding: var(--space-xs); } main { max-width: 100%; } }
 </style>
 </head>
-<body><main>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="bloom bloom--a" aria-hidden="true"></div>
+<div class="bloom bloom--b" aria-hidden="true"></div>
+<main class="container">
 <header>
-  <div class="intro"><div><h1>Sistem Pakar Cabai</h1><p class="muted">Demo final · Flask · Forward chaining · PDF konsultasi</p></div><span class="tag">Tugas Pemrograman Dasar &amp; Sistem Pakar</span></div>
+  <div class="intro"><div><h1>Sistem Pakar Cabai</h1><p class="byline">Tugas Pemrograman Dasar &amp; Sistem Pakar</p></div><p class="meta">Demo final dengan Flask, forward chaining, dan PDF konsultasi.</p></div>
   <p class="note"><b>Identifikasi awal, bukan diagnosis pasti.</b> Aturan bersifat rancangan literatur dan tetap memerlukan tinjauan dosen/pakar. Tidak ada hasil bukan berarti tanaman sehat.</p>
 </header>
 <section class="card">
   <h2>Skenario pengujian</h2>
   <p class="muted small">Tekan sebuah kasus untuk mengisi jawaban dan menjalankan backend. Respons aktual dicatat; screenshot harus diambil secara manual.</p>
-  <div id="caseButtons" class="buttons">Memuat skenario...</div>
+  <div id="caseButtons" class="buttons">Memuat skenario…</div>
 </section>
 <div class="layout">
  <section class="card">
   <h2>1. Masukan gejala</h2>
   <p class="muted small">Jawaban dapat dipilih langsung. Pilihan yang tidak dijawab dianggap Belum tahu.</p>
-  <form id="form"><div class="symptoms" id="symptoms">Memuat gejala...</div>
-   <div class="controls"><button type="submit" class="primary">Jalankan konsultasi</button><button type="button" id="reset">Reset jawaban</button></div>
+  <form id="form"><div class="symptoms" id="symptoms">Memuat gejala…</div>
+   <div class="controls"><button type="submit" class="primary"><span class="rec" aria-hidden="true"><span class="rec__cap"></span></span><span>Jalankan konsultasi</span></button><button type="button" id="reset">Reset jawaban</button></div>
   </form>
   <details><summary>Perlihatkan 10 aturan IF-THEN</summary><pre id="rules"></pre></details>
  </section>
  <section class="card">
   <h2>2. Hasil aktual konsultasi</h2>
-  <div id="status" class="status wait">Belum menjalankan konsultasi.</div>
+  <div id="status" class="status wait" role="status">Belum menjalankan konsultasi.</div>
   <div id="result"><p class="muted">Pilih gejala atau jalankan salah satu skenario.</p></div>
   <div class="controls no-print">
     <button id="pdf" type="button" disabled>Unduh Ringkasan PDF</button>
     <button id="copy" type="button" disabled>Salin hasil</button>
   </div>
-  <details><summary>Respons JSON lengkap</summary><pre id="json">—</pre></details>
+  <details><summary>Respons JSON lengkap</summary><pre id="json">Belum ada respons.</pre></details>
  </section>
 </div>
 <section class="card">
- <div class="intro"><div><h2>3. Rekap hasil U01–U16 dan U04+</h2><p class="small muted">Perbandingan target dengan respons server. Status hanya terisi untuk kasus yang sudah dijalankan.</p></div>
- <div class="controls"><span class="tag" id="progress">0 kasus dijalankan</span><button type="button" id="csv" class="primary">Unduh CSV</button></div></div>
+ <div class="intro"><div><h2>3. Rekap hasil U01 sampai U16 dan U04+</h2><p class="small muted">Perbandingan target dengan respons server. Status hanya terisi untuk kasus yang sudah dijalankan.</p></div>
+ <div class="controls"><span class="progress" id="progress">0 kasus dijalankan</span><button type="button" id="csv">Unduh CSV</button></div></div>
  <div class="tablewrap"><table><thead><tr><th>Kasus</th><th>Masukan Ya</th><th>Aturan target</th><th>Hasil target</th><th>Hasil aktual server</th><th>Status</th><th>Bukti screenshot</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 <section class="card"><h2>4. Penelusuran U02</h2><div id="u02"><p class="muted">Klik U02 untuk menampilkan putaran inferensi berdasarkan respons aktual.</p></div></section>
-<p class="muted small">Keluaran PDF dibuat ulang oleh server dari jawaban yang sama; tidak ada persentase keyakinan yang dikarang.</p>
+<div class="grid-crop" aria-hidden="true"></div>
+<p class="colophon muted small">Keluaran PDF dibuat ulang oleh server dari jawaban yang sama; tidak ada persentase keyakinan yang dikarang.</p>
 </main>
 <script>
 const $ = id=>document.getElementById(id);
@@ -75,22 +188,23 @@ function yesCodes(answers){return Object.keys(answers).filter(k=>answers[k]==='y
 function statuses(){return Object.fromEntries(Array.from(document.querySelectorAll('select[data-code]')).map(e=>[e.dataset.code,e.value]))}
 function makeAnswers(c){if(c.empty)return{};if(c.invalid)return c.invalid;return Object.fromEntries(Array.from(document.querySelectorAll('select[data-code]')).map(e=>[e.dataset.code,c.yes.includes(e.dataset.code)?'yes':'no']))}
 function fill(c){document.querySelectorAll('select[data-code]').forEach(e=>e.value=c&&!c.invalid&&!c.empty?(c.yes.includes(e.dataset.code)?'yes':'no'):'unknown')}
-function textResult(http,d){if(http!==200)return`HTTP ${http}: ${d.message||'Kesalahan'}`;const p=(d.identified_disorders||[]).map(x=>x.id+' '+x.name).join(' & ')||'Belum teridentifikasi';const r=(d.fired_rules||[]).join(', ')||'Tidak ada';const f=(d.intermediate_facts||[]).map(x=>x.id).join(', ')||'Tidak ada';return`${p}; aturan: ${r}; fakta antara: ${f}`}
+function cleanErrorMessage(d){return String(d.message||d.status||'Kesalahan').replace(/^HTTP\s+\d+\s*[:\u2014-]\s*/i,'')}
+function textResult(http,d){if(http!==200)return`HTTP ${http}: ${cleanErrorMessage(d)}`;const p=(d.identified_disorders||[]).map(x=>x.id+' '+x.name).join(' & ')||'Belum teridentifikasi';const r=(d.fired_rules||[]).join(', ')||'Tidak ada';const f=(d.intermediate_facts||[]).map(x=>x.id).join(', ')||'Tidak ada';return`${p}; aturan: ${r}; fakta antara: ${f}`}
 function compare(c,http,d){if(http!== (c.http||200))return false;if(http===400)return d.status==='error'&&!!d.message;return same(d.fired_rules||[],c.rules)&&same((d.identified_disorders||[]).map(x=>x.id),c.p)&&same((d.intermediate_facts||[]).map(x=>x.id),c.intermediate)}
 function same(a,b){return JSON.stringify([...a].sort())===JSON.stringify([...b].sort())}
 function evidenceName(c){return c.id.replace('+','plus')+'_'+c.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.png'}
 function renderRows(){const out=$('rows');out.replaceChildren();for(const c of CASES){const r=records[c.id];const tr=node('tr');const texts=[c.id+' '+c.title,c.empty?'(kosong)':c.invalid?JSON.stringify(c.invalid):c.yes.join(', ')||'(tidak ada)',c.http===400?'Tidak dieksekusi':c.rules.join(', ')||'Tidak ada',c.http===400?'HTTP 400':c.p.join(', ')||'Belum teridentifikasi',r?r.text:'Belum diuji',r?(r.ok?'Sesuai':'Tidak sesuai'):'Belum diuji',r?'Simpan sebagai: '+evidenceName(c):'Belum diambil'];texts.forEach(x=>tr.append(node('td',x)));out.append(tr)}$('progress').textContent=Object.keys(records).length+'/'+CASES.length+' kasus diuji'}
-function displayU02(data){const box=$('u02');box.replaceChildren();for(const step of data.trace||[]){const desc=step.rules.length?step.rules.map(r=>r.id+': '+r.premises.join(' + ')+' menghasilkan '+r.conclusion+(r.new_fact?'':' (sudah ada)')).join('; '):'Tidak ada aturan baru cocok, berhenti';const div=node('div','Putaran '+step.round+' — '+desc);div.className='round';box.append(div)}}
-function showResult(c,answers,http,d){const box=$('result');box.replaceChildren();const visibleYes=yesCodes(answers);box.append(node('h3',c?c.id+' — '+c.title:'Konsultasi manual'));const assignedNo=Object.keys(answers).filter(k=>answers[k]==='no');box.append(node('p','Jawaban Ya: '+(visibleYes.join(', ')||'(tidak ada)')));box.append(node('p','Jawaban Tidak: '+(assignedNo.length?assignedNo.length+' gejala':'(tidak ada)')));if(c&&c.empty)box.append(node('p','U05: objek answers={} dikirim sengaja untuk menguji validasi.'));if(c&&c.invalid)box.append(node('p','Payload tidak valid: '+JSON.stringify(answers)));box.append(node('p','Hasil: '+textResult(http,d)));
- if(http===200){if(d.identified_disorders.length){for(const item of d.identified_disorders){const card=node('div');card.className='resultitem';card.append(node('b',item.id+' — '+item.name));if(item.caution)card.append(node('p',item.caution));for(const a of item.advice||[])card.append(node('p','• '+a));box.append(card)}}else{box.append(node('p','Tidak ada kandidat gangguan; ini bukan bukti tanaman sehat.'))}
+function displayU02(data){const box=$('u02');box.replaceChildren();for(const step of data.trace||[]){const desc=step.rules.length?step.rules.map(r=>r.id+': '+r.premises.join(' + ')+' menghasilkan '+r.conclusion+(r.new_fact?'':' (sudah ada)')).join('; '):'Tidak ada aturan baru cocok, berhenti';const div=node('div','Putaran '+step.round+': '+desc);div.className='round';box.append(div)}}
+function showResult(c,answers,http,d){const box=$('result');box.replaceChildren();const visibleYes=yesCodes(answers);box.append(node('h3',c?c.id+': '+c.title:'Konsultasi manual'));const assignedNo=Object.keys(answers).filter(k=>answers[k]==='no');box.append(node('p','Jawaban Ya: '+(visibleYes.join(', ')||'(tidak ada)')));box.append(node('p','Jawaban Tidak: '+(assignedNo.length?assignedNo.length+' gejala':'(tidak ada)')));if(c&&c.empty)box.append(node('p','U05: objek answers={} dikirim sengaja untuk menguji validasi.'));if(c&&c.invalid)box.append(node('p','Payload tidak valid: '+JSON.stringify(answers)));box.append(node('p',http===200?'Hasil: '+textResult(http,d):'Pesan validasi: '+cleanErrorMessage(d)));
+ if(http===200){if(d.identified_disorders.length){for(const item of d.identified_disorders){const card=node('div');card.className='resultitem';card.append(node('b',item.id+': '+item.name));if(item.caution)card.append(node('p',item.caution));for(const a of item.advice||[])card.append(node('p','• '+a));box.append(card)}}else{box.append(node('p','Tidak ada kandidat gangguan; ini bukan bukti tanaman sehat.'))}
  box.append(node('h3','Jejak inferensi'));for(const step of d.trace||[]){const text=step.rules.length?step.rules.map(r=>r.id+' ('+r.premises.join(' + ')+') ⇒ '+r.conclusion+(r.new_fact?'':' [fakta sama]')).join('; '):'Tidak ada aturan baru terpicu';const el=node('div','Putaran '+step.round+': '+text);el.className='round';box.append(el)}}
 }
-async function consult(answers,c=null){$('status').className='status wait';$('status').textContent='Memproses jawaban...';$('pdf').disabled=true;try{const resp=await fetch('/api/consult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers})});const body=await resp.json();$('status').textContent='HTTP '+resp.status+' — '+(body.message||body.status);$('status').className='status'+(resp.status===200?'':' error');$('json').textContent=JSON.stringify(body,null,2);showResult(c,answers,resp.status,body);last={answers,http:resp.status,body,text:textResult(resp.status,body)};$('copy').disabled=false;$('pdf').disabled=resp.status!==200;if(c){records[c.id]={text:last.text,ok:compare(c,resp.status,body),http:resp.status};renderRows();if(c.id==='U02'&&resp.status===200)displayU02(body)}}catch(err){$('status').className='status error';$('status').textContent='Gagal menghubungi server: '+err.message}}
-async function initialize(){try{const [kr,cr]=await Promise.all([fetch('/api/knowledge'),fetch('/api/test_cases')]);if(!kr.ok||!cr.ok)throw Error('Endpoint data tidak tersedia');const knowledge=await kr.json();CASES.push(...await cr.json());const container=$('symptoms');container.replaceChildren();for(const s of knowledge.symptoms){const div=node('div');div.className='symptom';const lbl=node('label');const strong=node('strong',s.id+' · ');lbl.append(strong,document.createTextNode(s.label));const select=node('select');select.dataset.code=s.id;[['unknown','Belum tahu'],['yes','Ya'],['no','Tidak']].forEach(([v,t])=>{const option=node('option',t);option.value=v;select.append(option)});div.append(lbl,select);container.append(div)}$('rules').textContent=knowledge.rules.map(r=>r.id+': '+r.if_all.join(' AND ')+' ⇒ '+r.then).join('\n');const buttons=$('caseButtons');buttons.replaceChildren();for(const c of CASES){const b=node('button',c.id+' · '+c.title);b.type='button';b.onclick=()=>{fill(c);consult(makeAnswers(c),c)};buttons.append(b)}loaded=true;renderRows()}catch(err){$('symptoms').textContent='Gagal memuat pengetahuan: '+err.message;$('caseButtons').textContent='Periksa terminal Flask dan refresh.'}}
+async function consult(answers,c=null){$('status').className='status wait';$('status').textContent='Memproses jawaban…';$('pdf').disabled=true;try{const resp=await fetch('/api/consult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers})});const body=await resp.json();$('status').textContent='HTTP '+resp.status+': '+(resp.status===200?(body.message||body.status):cleanErrorMessage(body));$('status').className='status'+(resp.status===200?'':' error');$('json').textContent=JSON.stringify(body,null,2);showResult(c,answers,resp.status,body);last={answers,http:resp.status,body,text:textResult(resp.status,body)};$('copy').disabled=false;$('pdf').disabled=resp.status!==200;if(c){records[c.id]={text:last.text,ok:compare(c,resp.status,body),http:resp.status};renderRows();if(c.id==='U02'&&resp.status===200)displayU02(body)}}catch(err){$('status').className='status error';$('status').textContent='Gagal menghubungi server: '+err.message}}
+async function initialize(){try{const [kr,cr]=await Promise.all([fetch('/api/knowledge'),fetch('/api/test_cases')]);if(!kr.ok||!cr.ok)throw Error('Endpoint data tidak tersedia');const knowledge=await kr.json();CASES.push(...await cr.json());const container=$('symptoms');container.replaceChildren();for(const s of knowledge.symptoms){const div=node('div');div.className='symptom';const lbl=node('label');const strong=node('strong',s.id+': ');lbl.append(strong,document.createTextNode(s.label));const select=node('select');select.dataset.code=s.id;[['unknown','Belum tahu'],['yes','Ya'],['no','Tidak']].forEach(([v,t])=>{const option=node('option',t);option.value=v;select.append(option)});div.append(lbl,select);container.append(div)}$('rules').textContent=knowledge.rules.map(r=>r.id+': '+r.if_all.join(' AND ')+' ⇒ '+r.then).join('\n');const buttons=$('caseButtons');buttons.replaceChildren();for(const c of CASES){const b=node('button',c.id+': '+c.title);b.type='button';b.onclick=()=>{fill(c);consult(makeAnswers(c),c)};buttons.append(b)}loaded=true;renderRows()}catch(err){$('symptoms').textContent='Gagal memuat pengetahuan: '+err.message;$('caseButtons').textContent='Periksa terminal Flask dan refresh.'}}
 $('form').onsubmit=e=>{e.preventDefault();const answers=Object.fromEntries(Object.entries(statuses()).filter(([,v])=>v!=='unknown'));consult(answers)};
 $('reset').onclick=()=>{fill(null);$('status').textContent='Jawaban direset; belum ada konsultasi baru.'};
 $('copy').onclick=()=>{if(last.text)navigator.clipboard.writeText(last.text).catch(()=>alert('Salin teks hasil secara manual.'))};
-$('pdf').onclick=async()=>{if(!last.answers||last.http!==200)return;const b=$('pdf');b.disabled=true;b.textContent='Membuat PDF...';try{const r=await fetch('/api/consult/pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:last.answers})});if(!r.ok)throw Error('HTTP '+r.status);const blob=await r.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Ringkasan_Konsultasi_Cabai.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),500)}catch(err){alert('PDF gagal: '+err.message)}finally{b.disabled=false;b.textContent='Unduh Ringkasan PDF'}};
+$('pdf').onclick=async()=>{if(!last.answers||last.http!==200)return;const b=$('pdf');b.disabled=true;b.textContent='Membuat PDF…';try{const r=await fetch('/api/consult/pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:last.answers})});if(!r.ok)throw Error('HTTP '+r.status);const blob=await r.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Ringkasan_Konsultasi_Cabai.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),500)}catch(err){alert('PDF gagal: '+err.message)}finally{b.disabled=false;b.textContent='Unduh Ringkasan PDF'}};
 $('csv').onclick=()=>{const heads=['Kasus','Tujuan','Masukan Ya','Aturan target','Hasil target','HTTP aktual','Hasil aktual','Status','Bukti'];const rows=[heads];for(const c of CASES){const r=records[c.id];rows.push([c.id,c.title,c.yes.join(', ')||'(tidak ada)',c.rules.join(', ')||'Tidak ada',c.http===400?'HTTP 400':c.p.join(', ')||'Belum teridentifikasi',r?r.http:'BELUM DIUJI',r?r.text:'BELUM DIUJI',r?(r.ok?'Sesuai':'Tidak sesuai'):'Belum diuji',r?'Screenshot belum diambil: '+evidenceName(c):'BELUM DIAMBIL'])}const csv='\uFEFF'+rows.map(a=>a.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Rekap_UI_Final.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)};
 initialize();
 </script>

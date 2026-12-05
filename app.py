@@ -122,24 +122,24 @@ def render_consultation_pdf(answers, outcome):
 
     buffer = BytesIO()
     document = SimpleDocTemplate(
-        buffer, pagesize=A4, rightMargin=2*cm, leftMargin=2*cm,
-        topMargin=2*cm, bottomMargin=2*cm,
+        buffer, pagesize=A4, rightMargin=1.8*cm, leftMargin=1.8*cm,
+        topMargin=1.65*cm, bottomMargin=1.65*cm,
         title="Ringkasan Konsultasi Cabai", author="Demo Sistem Pakar Cabai"
     )
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle(
         name="CabaiTitle", parent=styles["Heading1"],
-        fontName="Helvetica-Bold", fontSize=15, leading=19,
-        alignment=TA_CENTER, textColor=colors.HexColor("#143d44"), spaceAfter=13
+        fontName="Helvetica-Bold", fontSize=14, leading=17,
+        alignment=TA_CENTER, textColor=colors.HexColor("#143d44"), spaceAfter=6
     ))
     styles.add(ParagraphStyle(
         name="CabaiBody", parent=styles["BodyText"],
-        fontName="Helvetica", fontSize=9, leading=14, spaceAfter=7
+        fontName="Helvetica", fontSize=9, leading=11.5, spaceAfter=3
     ))
     styles.add(ParagraphStyle(
         name="CabaiSection", parent=styles["Heading2"],
-        fontName="Helvetica-Bold", fontSize=11,
-        textColor=colors.HexColor("#126f77"), spaceBefore=10, spaceAfter=7
+        fontName="Helvetica-Bold", fontSize=10.5, leading=12.5,
+        textColor=colors.HexColor("#126f77"), spaceBefore=6, spaceAfter=4
     ))
     style=styles["CabaiBody"]
     pieces=[Paragraph("RINGKASAN KONSULTASI TANAMAN CABAI", styles["CabaiTitle"])]
@@ -156,7 +156,7 @@ def render_consultation_pdf(answers, outcome):
     for code in sorted(answers):
         rows.append([code, Paragraph(escape(symptom_lookup.get(code,code)),style),
                      {"yes":"Ya","no":"Tidak","unknown":"Belum tahu"}[answers[code]]])
-    table=Table(rows,colWidths=[1.5*cm,12*cm,2.5*cm],repeatRows=1,hAlign="LEFT")
+    table=Table(rows,colWidths=[1.55*cm,12.9*cm,2.95*cm],repeatRows=1,hAlign="LEFT")
     table.setStyle(TableStyle([
         ("BACKGROUND",(0,0),(-1,0),colors.HexColor("#e1f4f1")),
         ("TEXTCOLOR",(0,0),(-1,0),colors.HexColor("#173744")),
@@ -164,8 +164,8 @@ def render_consultation_pdf(answers, outcome):
         ("VALIGN",(0,0),(-1,-1),"TOP"),
         ("LEFTPADDING",(0,0),(-1,-1),6),
         ("RIGHTPADDING",(0,0),(-1,-1),6),
-        ("TOPPADDING",(0,0),(-1,-1),4),
-        ("BOTTOMPADDING",(0,0),(-1,-1),4)
+        ("TOPPADDING",(0,0),(-1,-1),2.5),
+        ("BOTTOMPADDING",(0,0),(-1,-1),2.5)
     ]))
     pieces.append(table)
 
@@ -196,7 +196,7 @@ def render_consultation_pdf(answers, outcome):
                 if not rule["new_fact"]:
                     line+=" (fakta sudah ada)"
                 pieces.append(Paragraph(escape(line),style))
-    pieces.append(Spacer(1,8))
+    pieces.append(Spacer(1,3))
     pieces.append(Paragraph("Basis pengetahuan: data/knowledge.json (rancangan belum divalidasi dosen/pakar).",style))
     document.build(pieces)
     buffer.seek(0)
