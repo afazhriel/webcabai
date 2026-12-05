@@ -110,7 +110,7 @@ def consult():
 # Warna diambil dari token Bloom (dikonversi oklch -> hex); font dibaca dari
 # folder fonts/ di sebelah app.py. Kalau folder font tidak ada, PDF tetap
 # jadi dengan Helvetica/Courier sebagai pengganti.
-PDF_FONTS_DIR = BASE_DIR / "fonts"
+PDF_FONTS_DIR = Path(os.environ.get("CABAI_PDF_FONTS_DIR", str(BASE_DIR / "fonts"))).expanduser()
 PDF_FONTS = {
     "Ranade": "Ranade-400.ttf",
     "Ranade-Medium": "Ranade-500.ttf",
@@ -142,6 +142,36 @@ def _pdf_fonts():
             used[name] = PDF_FALLBACK[name]
     return used
 
+
+
+def pdf_font_diagnostics():
+    """Show fonts registered for PDF without exposing local paths."""
+    used = _pdf_fonts()
+    details = {
+        name: {
+            "filename": PDF_FONTS[name],
+            "active_font": used[name],
+            "embedded": used[name] == name,
+        }
+        for name in PDF_FONTS
+    }
+    ready = all(item["embedded"] for item in details.values())
+    return {
+        "mode": "embedded" if ready else "fallback",
+        "all_fonts_ready": ready,
+        "fonts": details,
+        "message": (
+            "Semua font Hallmark siap ditanam dalam PDF."
+            if ready else
+            "Ada font yang belum tersedia atau gagal didaftarkan; PDF memakai pengganti untuk font tersebut."
+        ),
+    }
+
+
+@app.get("/api/pdf-fonts")
+def pdf_font_status():
+    """Diagnostic for UAT; compare this with the header on a PDF download."""
+    return jsonify(pdf_font_diagnostics())
 
 def _pdf_lede(answers, outcome):
     """Satu kalimat hasil: nama gangguan + jumlah gejala yang dijawab ya."""
@@ -379,10 +409,12 @@ def download_consultation_pdf():
     facts=[code for code,value in normalized.items() if value=="yes"]
     outcome=forward_chain(facts,KNOWLEDGE)
     pdf=render_consultation_pdf(normalized,outcome)
-    return send_file(
+    response = send_file(
         pdf, mimetype="application/pdf", as_attachment=True,
         download_name="Ringkasan_Konsultasi_Cabai.pdf"
     )
+    response.headers["X-Cabai-PDF-Font-Mode"] = pdf_font_diagnostics()["mode"]
+    return response
 
 
 if __name__ == "__main__":
