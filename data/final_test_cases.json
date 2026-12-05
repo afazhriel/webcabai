@@ -1,0 +1,262 @@
+[
+  {
+    "id": "U01",
+    "title": "Trips (jalur utama)",
+    "yes": [
+      "G01",
+      "G02",
+      "G03"
+    ],
+    "rules": [
+      "R01"
+    ],
+    "p": [
+      "P01"
+    ],
+    "intermediate": []
+  },
+  {
+    "id": "U02",
+    "title": "Antraknosa (F01)",
+    "yes": [
+      "G04",
+      "G05",
+      "G06",
+      "G07"
+    ],
+    "rules": [
+      "R02",
+      "R03",
+      "R04"
+    ],
+    "p": [
+      "P02"
+    ],
+    "intermediate": [
+      "F01"
+    ]
+  },
+  {
+    "id": "U03",
+    "title": "Layu bakteri (F02)",
+    "yes": [
+      "G08",
+      "G09",
+      "G10",
+      "G11"
+    ],
+    "rules": [
+      "R05",
+      "R06",
+      "R09"
+    ],
+    "p": [
+      "P03"
+    ],
+    "intermediate": [
+      "F02"
+    ]
+  },
+  {
+    "id": "U04",
+    "title": "Virus kuning tanpa G02 (negatif)",
+    "yes": [
+      "G12",
+      "G13",
+      "G14",
+      "G15"
+    ],
+    "rules": [],
+    "p": [],
+    "intermediate": []
+  },
+  {
+    "id": "U05",
+    "title": "Jawaban kosong (invalid)",
+    "yes": [],
+    "rules": [],
+    "p": [],
+    "intermediate": [],
+    "empty": true,
+    "http": 400
+  },
+  {
+    "id": "U06",
+    "title": "G01 saja (tidak cocok)",
+    "yes": [
+      "G01"
+    ],
+    "rules": [],
+    "p": [],
+    "intermediate": []
+  },
+  {
+    "id": "U04+",
+    "title": "Virus kuning (jalur positif)",
+    "yes": [
+      "G02",
+      "G12",
+      "G13",
+      "G14",
+      "G15"
+    ],
+    "rules": [
+      "R07",
+      "R08"
+    ],
+    "p": [
+      "P04"
+    ],
+    "intermediate": []
+  },
+  {
+    "id": "U07",
+    "title": "Hasil ganda: trips + antraknosa",
+    "yes": [
+      "G01",
+      "G02",
+      "G04",
+      "G05",
+      "G06"
+    ],
+    "rules": [
+      "R01",
+      "R02",
+      "R03"
+    ],
+    "p": [
+      "P01",
+      "P02"
+    ],
+    "intermediate": [
+      "F01"
+    ]
+  },
+  {
+    "id": "U08",
+    "title": "Trips (jalur alternatif)",
+    "yes": [
+      "G01",
+      "G03",
+      "G15"
+    ],
+    "rules": [
+      "R10"
+    ],
+    "p": [
+      "P01"
+    ],
+    "intermediate": []
+  },
+  {
+    "id": "U09",
+    "title": "Antraknosa (jalur G07)",
+    "yes": [
+      "G04",
+      "G05",
+      "G07"
+    ],
+    "rules": [
+      "R02",
+      "R04"
+    ],
+    "p": [
+      "P02"
+    ],
+    "intermediate": [
+      "F01"
+    ]
+  },
+  {
+    "id": "U10",
+    "title": "Layu bakteri (jalur R09)",
+    "yes": [
+      "G08",
+      "G10",
+      "G11"
+    ],
+    "rules": [
+      "R09"
+    ],
+    "p": [
+      "P03"
+    ],
+    "intermediate": []
+  },
+  {
+    "id": "U11",
+    "title": "Virus kuning (jalur R07)",
+    "yes": [
+      "G02",
+      "G12",
+      "G13"
+    ],
+    "rules": [
+      "R07"
+    ],
+    "p": [
+      "P04"
+    ],
+    "intermediate": []
+  },
+  {
+    "id": "U12",
+    "title": "Semua Tidak",
+    "yes": [],
+    "rules": [],
+    "p": [],
+    "intermediate": []
+  },
+  {
+    "id": "U13",
+    "title": "Kode tidak dikenal",
+    "yes": [],
+    "rules": [],
+    "p": [],
+    "intermediate": [],
+    "invalid": {
+      "G99": "yes"
+    },
+    "http": 400
+  },
+  {
+    "id": "U14",
+    "title": "Boolean bukan string",
+    "yes": [],
+    "rules": [],
+    "p": [],
+    "intermediate": [],
+    "invalid": {
+      "G01": false
+    },
+    "http": 400
+  },
+  {
+    "id": "U15",
+    "title": "Nilai jawaban tak dikenali",
+    "yes": [],
+    "rules": [],
+    "p": [],
+    "intermediate": [],
+    "invalid": {
+      "G01": "mungkin"
+    },
+    "http": 400
+  },
+  {
+    "id": "U16",
+    "title": "Virus kuning (jalur R08)",
+    "yes": [
+      "G02",
+      "G14",
+      "G15"
+    ],
+    "rules": [
+      "R08"
+    ],
+    "p": [
+      "P04"
+    ],
+    "intermediate": []
+  }
+]

@@ -1,0 +1,28 @@
+SISTEM PAKAR CABAI - DEMO FINAL (REFERENSI PEMBELAJARAN)
+
+Jika source sudah berada di /workspaces/codespaces-blank:
+  cd /workspaces/codespaces-blank
+  python -m pip install -r requirements.txt
+  python -m unittest -v test_validation test_progres2 test_final
+  python run_final_tests.py
+  python app.py
+
+Buka PORTS -> 5000 -> Open in Browser.
+
+Untuk mengunggah source baru, upload SOURCE_CODE_FINAL_CABAI.zip ke
+folder utama Codespaces, buat cadangan source sebelumnya terlebih dahulu,
+lalu ekstrak: unzip -o SOURCE_CODE_FINAL_CABAI.zip -d /workspaces/codespaces-blank
+
+Endpoint tersedia:
+ GET /, GET /api/knowledge, GET /api/test_cases
+ POST /api/validate_input, POST /api/consult, POST /api/consult/pdf
+
+PDF konsultasi: jalankan kasus valid dan tekan Unduh Ringkasan PDF.
+Hasil aktual CSV: jalankan python run_final_tests.py
+Hasil screenshot: ambil sendiri melalui browser di Windows.
+
+CATATAN
+Code ini merupakan referensi berbantuan AI. Sumber tugas melarang
+penyerahan hasil kode/laporan buatan AI tanpa konsultasi dosen.
+Sampaikan penggunaannya dan kerjakan ulang bagian yang diwajibkan dosen.
+Jangan mengisi hasil tes atau pernyataan asal secara tidak sesuai fakta.

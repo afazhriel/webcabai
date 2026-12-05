@@ -1,0 +1,432 @@
+{
+  "version": "1.0.1",
+  "title": "Sistem Pakar Identifikasi Awal Gangguan Tanaman Cabai Berbasis Gejala",
+  "review_status": "Rancangan berbasis literatur; menunggu persetujuan dan pemeriksaan dosen/pakar.",
+  "method": "Forward chaining dengan kondisi AND; tanpa persentase keyakinan.",
+  "disclaimer": "Hasil berupa kemungkinan awal dalam empat gangguan yang dimodelkan, bukan diagnosis pasti. Tidak ada kecocokan tidak berarti tanaman sehat.",
+  "sources": [
+    {
+      "id": "S01",
+      "author": "Kementerian Pertanian",
+      "title": "Info Teknologi Kendalikan Hama Penyakit Tepat Produksi Cabai Meningkat",
+      "date": "2025-07-14",
+      "url": "https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-teknologi-kendalikan-hama-penyakit-tepat-produksi-cabai-meningkat",
+      "section": "Hama Tanaman Cabai: Thrips; Penyakit: Antraknosa, Virus Kuning, Layu Bakteri",
+      "accessed": "2026-11-05"
+    },
+    {
+      "id": "S02",
+      "author": "Widodo, Hermanu Triwidodo, Niky Elfa Amanatillah; IPB Digitani",
+      "title": "Gejala dan Penyebab Virus Kuning pada Cabai Bagian 1",
+      "date": "2021-10-28",
+      "url": "https://digitani.ipb.ac.id/seri-hama-dan-penyakit-cabai-virus-kuning/",
+      "section": "Paragraf gejala dan pengaruh fase pertumbuhan, sebelum uraian penyebab",
+      "accessed": "2026-11-05"
+    },
+    {
+      "id": "S03",
+      "author": "I Gusti Ayu Maya Kurnia; Dinas Pertanian Kabupaten Buleleng",
+      "title": "Hama Penyakit Cabai",
+      "date": "2019-06-13",
+      "url": "https://distankan.bulelengkab.go.id/informasi/detail/artikel/hama-penyakit-cabai-77",
+      "section": "Daftar penyakit, butir 1: Layu bakteri",
+      "accessed": "2026-11-05"
+    },
+    {
+      "id": "S04",
+      "author": "University of Kentucky, Martin-Gatton College of Agriculture, Food and Environment",
+      "title": "Anthracnose of Pepper",
+      "date": "tanpa tanggal",
+      "url": "https://veggiescout.mgcafe.uky.edu/anthracnose-pepper",
+      "section": "Paragraf gejala di bawah judul Anthracnose of Pepper; Management",
+      "accessed": "2026-11-05"
+    },
+    {
+      "id": "S05",
+      "author": "Hamdayanty dan Nur Hardina",
+      "title": "Identifikasi Virus Penyebab Penyakit Kuning Keriting pada Cabai di Kabupaten Gowa Sulawesi Selatan",
+      "date": "2023",
+      "url": "https://jurnal.unpad.ac.id/agrikultura/article/view/42833",
+      "section": "Abstrak: gejala lapangan dan konfirmasi molekuler; Agrikultura 34(3), DOI 10.24198/agrikultura.v34i3.42833",
+      "accessed": "2026-11-05"
+    },
+    {
+      "id": "S06",
+      "author": "Gary Vallad dan Pamela Roberts; University of Florida IFAS Extension",
+      "title": "Some Common Diseases of Pepper in Florida",
+      "date": "2020",
+      "url": "https://edis.ifas.ufl.edu/publication/VH054/pdf",
+      "section": "Anthracnose, halaman 1–2; Aphid-Transmitted Viruses, halaman 7: batas identifikasi visual. Revisi Oktober 2020; ditinjau Mei 2024.",
+      "accessed": "2026-11-05"
+    }
+  ],
+  "symptoms": [
+    {
+      "id": "G01",
+      "group": "Daun",
+      "label": "Bercak keperakan di bawah daun",
+      "help": "Balik daun dan amati bercak keperakan pada permukaannya.",
+      "source_ids": [
+        "S01"
+      ]
+    },
+    {
+      "id": "G02",
+      "group": "Daun",
+      "label": "Daun mengeriting atau menggulung",
+      "help": "Bentuk helaian daun berubah, bukan hanya layu sesaat.",
+      "source_ids": [
+        "S01",
+        "S02",
+        "S05"
+      ]
+    },
+    {
+      "id": "G03",
+      "group": "Pucuk",
+      "label": "Pucuk atau tunas menggulung ke dalam",
+      "help": "Amati tunas muda secara terpisah dari helaian daun.",
+      "source_ids": [
+        "S01"
+      ]
+    },
+    {
+      "id": "G04",
+      "group": "Buah",
+      "label": "Bercak gelap pada kulit buah",
+      "help": "Ada bagian kulit yang lebih gelap daripada jaringan di sekitarnya.",
+      "source_ids": [
+        "S01",
+        "S04"
+      ]
+    },
+    {
+      "id": "G05",
+      "group": "Buah",
+      "label": "Permukaan bercak buah tampak cekung",
+      "help": "Bagian bercak lebih rendah daripada permukaan buah sehat.",
+      "source_ids": [
+        "S04",
+        "S06"
+      ]
+    },
+    {
+      "id": "G06",
+      "group": "Buah",
+      "label": "Pola lingkaran berlapis pada bercak buah",
+      "help": "Ada pola cincin atau lingkaran yang berpusat pada bercak.",
+      "source_ids": [
+        "S01",
+        "S04"
+      ]
+    },
+    {
+      "id": "G07",
+      "group": "Buah",
+      "label": "Massa berwarna merah muda atau salmon pada bercak",
+      "help": "Amati tanpa menyentuh; bila warna tidak jelas pilih Belum tahu.",
+      "source_ids": [
+        "S04",
+        "S06"
+      ]
+    },
+    {
+      "id": "G08",
+      "group": "Batang",
+      "label": "Kelayuan mulai dari bagian atas atau pucuk",
+      "help": "Catat urutan munculnya layu; tidak perlu menebak jika tidak diamati.",
+      "source_ids": [
+        "S01",
+        "S03"
+      ]
+    },
+    {
+      "id": "G09",
+      "group": "Daun",
+      "label": "Daun tetap dominan hijau meskipun layu menetap",
+      "help": "Pilih Ya hanya jika kondisi bertahan pada pengamatan berulang.",
+      "source_ids": [
+        "S01"
+      ]
+    },
+    {
+      "id": "G10",
+      "group": "Batang",
+      "label": "Aliran lendir putih dari potongan batang dalam air",
+      "help": "Isi hanya bila pernah diamati bersama pendamping yang memahami pemeriksaan tanaman. Jika belum diperiksa pilih Belum tahu.",
+      "source_ids": [
+        "S03"
+      ]
+    },
+    {
+      "id": "G11",
+      "group": "Batang",
+      "label": "Jaringan dalam batang berwarna cokelat kehitaman",
+      "help": "Gunakan catatan pemeriksaan yang sudah ada; tidak wajib melukai tanaman untuk menjawab.",
+      "source_ids": [
+        "S03"
+      ]
+    },
+    {
+      "id": "G12",
+      "group": "Daun",
+      "label": "Daun muda berwarna kuning jelas",
+      "help": "Bedakan dari satu daun tua yang menguning alami.",
+      "source_ids": [
+        "S01",
+        "S02"
+      ]
+    },
+    {
+      "id": "G13",
+      "group": "Daun",
+      "label": "Ukuran daun muda mengecil",
+      "help": "Bandingkan dengan daun pada tanaman seumur dan varietas yang sama jika tersedia.",
+      "source_ids": [
+        "S02"
+      ]
+    },
+    {
+      "id": "G14",
+      "group": "Daun",
+      "label": "Pola mosaik kuning dan hijau pada daun",
+      "help": "Ada bagian kuning dan hijau yang membentuk pola tidak seragam.",
+      "source_ids": [
+        "S05"
+      ]
+    },
+    {
+      "id": "G15",
+      "group": "Pucuk",
+      "label": "Pertumbuhan tampak kerdil atau terhambat",
+      "help": "Bandingkan dengan tanaman seumur jika tersedia. Gejala ini tidak khusus untuk satu gangguan.",
+      "source_ids": [
+        "S01",
+        "S02",
+        "S05"
+      ]
+    }
+  ],
+  "intermediates": [
+    {
+      "id": "F01",
+      "label": "Pola bercak buah gelap dan cekung"
+    },
+    {
+      "id": "F02",
+      "label": "Pola layu dari pucuk dengan daun tetap hijau"
+    }
+  ],
+  "disorders": [
+    {
+      "id": "P01",
+      "name": "Serangan trips",
+      "kind": "Hama",
+      "scientific_name": "Thrips spp.",
+      "caution": "Pola kerusakan sesuai kandidat trips. Pemeriksaan serangga diperlukan untuk menguatkan identifikasi.",
+      "advice": [
+        "Periksa bagian bawah daun dan pucuk, serta dokumentasikan serangga yang terlihat.",
+        "Jaga kebersihan area tanaman dan konsultasikan pemantauan hama dengan penyuluh."
+      ],
+      "source_ids": [
+        "S01"
+      ]
+    },
+    {
+      "id": "P02",
+      "name": "Antraknosa",
+      "kind": "Penyakit cendawan",
+      "scientific_name": "Colletotrichum spp.",
+      "caution": "Busuk buah dapat memiliki penyebab lain. Penetapan patogen memerlukan pemeriksaan lebih lanjut.",
+      "advice": [
+        "Pisahkan buah bergejala dari hasil panen sehat.",
+        "Hindari penyiraman yang membasahi tajuk dan buah; jaga kebersihan sisa tanaman."
+      ],
+      "source_ids": [
+        "S04",
+        "S06"
+      ]
+    },
+    {
+      "id": "P03",
+      "name": "Layu bakteri",
+      "kind": "Penyakit bakteri",
+      "scientific_name": "Ralstonia solanacearum species complex",
+      "caution": "Layu dapat menyerupai gangguan akar atau kekurangan air. Gejala dan aliran lendir adalah petunjuk awal, bukan konfirmasi laboratorium.",
+      "advice": [
+        "Perbaiki drainase agar air tidak menggenang.",
+        "Minta penyuluh memeriksa sampel dan hindari perpindahan air atau tanah dari tanaman bergejala."
+      ],
+      "source_ids": [
+        "S03"
+      ]
+    },
+    {
+      "id": "P04",
+      "name": "Penyakit virus kuning",
+      "kind": "Penyakit virus",
+      "scientific_name": "Begomovirus terkait cabai",
+      "caution": "Gejala virus saling tumpang tindih. Jenis virus tidak dapat dipastikan hanya dari jawaban gejala.",
+      "advice": [
+        "Pantau keberadaan kutu kebul dan gunakan bibit sehat untuk penanaman berikutnya.",
+        "Minta konfirmasi penyuluh atau laboratorium; catat pola penyebaran gejala."
+      ],
+      "source_ids": [
+        "S01",
+        "S02",
+        "S05",
+        "S06"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "R01",
+      "if_all": [
+        "G01",
+        "G02"
+      ],
+      "then": "P01",
+      "reason": "Bercak keperakan bersama perubahan bentuk daun mendukung kandidat trips.",
+      "source_ids": [
+        "S01"
+      ],
+      "source_section": "Hama Tanaman Cabai, butir Thrips",
+      "status": "Rancangan; belum divalidasi pakar"
+    },
+    {
+      "id": "R02",
+      "if_all": [
+        "G04",
+        "G05"
+      ],
+      "then": "F01",
+      "reason": "Bercak gelap dan cekung membentuk fakta antara berupa pola lesi buah.",
+      "source_ids": [
+        "S04",
+        "S06"
+      ],
+      "source_section": "Paragraf gejala antraknosa buah",
+      "status": "Rancangan; belum divalidasi pakar"
+    },
+    {
+      "id": "R03",
+      "if_all": [
+        "F01",
+        "G06"
+      ],
+      "then": "P02",
+      "reason": "Pola lesi buah dengan cincin konsentris mendukung kandidat antraknosa.",
+      "source_ids": [
+        "S01",
+        "S04"
+      ],
+      "source_section": "Penyakit Antraknosa; paragraf gejala Anthracnose of Pepper",
+      "status": "Rancangan; belum divalidasi pakar"
+    },
+    {
+      "id": "R04",
+      "if_all": [
+        "F01",
+        "G07"
+      ],
+      "then": "P02",
+      "reason": "Pola lesi buah dengan massa salmon mendukung kandidat antraknosa.",
+      "source_ids": [
+        "S04",
+        "S06"
+      ],
+      "source_section": "Paragraf gejala massa spora pada buah",
+      "status": "Rancangan; belum divalidasi pakar"
+    },
+    {
+      "id": "R05",
+      "if_all": [
+        "G08",
+        "G09"
+      ],
+      "then": "F02",
+      "reason": "Layu dari bagian atas dengan daun tetap hijau membentuk pola layu hijau.",
+      "source_ids": [
+        "S01"
+      ],
+      "source_section": "Penyakit pada Tanaman Cabai, Layu Bakteri",
+      "status": "Rancangan; belum divalidasi pakar"
+    },
+    {
+      "id": "R06",
+      "if_all": [
+        "F02",
+        "G10"
+      ],
+      "then": "P03",
+      "reason": "Pola layu hijau disertai aliran lendir mendukung kandidat layu bakteri.",
+      "source_ids": [
+        "S01",
+        "S03"
+      ],
+      "source_section": "Layu Bakteri; Hama Penyakit Cabai butir 1",
+      "status": "Rancangan; belum divalidasi pakar"
+    },
+    {
+      "id": "R07",
+      "if_all": [
+        "G12",
+        "G13",
+        "G02"
+      ],
+      "then": "P04",
+      "reason": "Daun muda kuning, mengecil, dan menggulung mendukung kandidat virus kuning.",
+      "source_ids": [
+        "S02"
+      ],
+      "source_section": "Paragraf pertama uraian gejala",
+      "status": "Rancangan; belum divalidasi pakar"
+    },
+    {
+      "id": "R08",
+      "if_all": [
+        "G14",
+        "G15",
+        "G02"
+      ],
+      "then": "P04",
+      "reason": "Mosaik, kerdil, dan daun menggulung mendukung kandidat virus kuning.",
+      "source_ids": [
+        "S05"
+      ],
+      "source_section": "Abstrak, gejala lapangan dan konfirmasi molekuler",
+      "status": "Rancangan; belum divalidasi pakar"
+    },
+    {
+      "id": "R09",
+      "if_all": [
+        "G08",
+        "G10",
+        "G11"
+      ],
+      "then": "P03",
+      "reason": "Kelayuan pucuk, aliran lendir, dan perubahan warna jaringan adalah jalur alternatif layu bakteri.",
+      "source_ids": [
+        "S03"
+      ],
+      "source_section": "Daftar penyakit, butir 1 Layu bakteri",
+      "status": "Rancangan; belum divalidasi pakar"
+    },
+    {
+      "id": "R10",
+      "if_all": [
+        "G01",
+        "G03",
+        "G15"
+      ],
+      "then": "P01",
+      "reason": "Bercak keperakan dengan pucuk menggulung dan pertumbuhan terhambat adalah jalur alternatif trips.",
+      "source_ids": [
+        "S01"
+      ],
+      "source_section": "Hama Tanaman Cabai, butir Thrips",
+      "status": "Rancangan; belum divalidasi pakar"
+    }
+  ]
+}
