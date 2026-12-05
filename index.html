@@ -13,6 +13,7 @@
  * axes: light/grotesk-sans/warm · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, a workbench has no argument to disagree with; led with the symptom grid as the tool's own object instead of a greeting */
 /* Hallmark · finish-review: subagent, fix · 4 findings · 4 resolved · pre darkened on the reviewer's old-page note · re-sweep clean: 0 FAIL 0 REFLEX 0 WARN */
+/* Hallmark · ux: segmented Ya/Tidak/Belum tahu + progress counter + sticky actions + scroll to result · sloplint 0 FAIL 0 REFLEX 1 WARN (F4 answered: seg pressed states are selection states in one control, not primary actions; one primary kept) · jsdom 24/24 pass */
 :root {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
@@ -93,7 +94,7 @@ button.primary:active { transform: translateY(1px); }
 .rec__cap { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(120% 110% at 50% 18%, var(--rubber-hi), var(--rubber) 48%, var(--rubber-lo)); box-shadow: inset 0 1px 0.5px var(--hi), 0 5px 9px -3px var(--shade-3); }
 .buttons { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .controls { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
-form .controls { margin-top: var(--space-sm); }
+form .controls { position: sticky; bottom: var(--space-sm); z-index: 10; background: var(--color-sheet); border-radius: var(--radius-pill); box-shadow: var(--shadow-card); padding: var(--space-xs); margin-top: var(--space-sm); }
 .controls.no-print { margin-block: var(--space-sm); }
 .layout { position: relative; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: var(--space-md); row-gap: var(--space-md); margin-block: var(--space-md); padding: var(--space-md); }
 .layout::before, .grid-crop { --beat: 40px; --row: 14px; background-image: linear-gradient(to right, var(--grid-bar) 1px, transparent 1px), linear-gradient(to right, var(--grid-beat) 1px, transparent 1px), linear-gradient(to right, var(--grid-16) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-row) 1px, transparent 1px); background-size: calc(var(--beat) * 4) 100%, var(--beat) 100%, calc(var(--beat) / 4) 100%, 100% var(--row); }
@@ -102,12 +103,19 @@ form .controls { margin-top: var(--space-sm); }
 .layout > .card { position: relative; z-index: 1; margin-block: 0; }
 .symptoms { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-md); row-gap: var(--space-xs); }
 .symptom { background: var(--case); border-radius: var(--radius-inner); padding: var(--space-sm); min-width: 0; }
-.symptom label { display: block; min-height: 40px; font-size: var(--text-sm); line-height: 1.45; color: var(--color-ink-2); }
-.symptom strong { color: var(--color-accent); font-weight: 600; }
-.symptom select { margin-top: var(--space-xs); }
-select { width: 100%; min-height: 40px; padding: 0 var(--space-sm); border: 1px solid var(--color-muted); border-radius: var(--radius-inner); background: var(--color-sheet); color: var(--color-ink); outline: 2px solid transparent; outline-offset: -2px; }
-select:hover { border-color: var(--color-ink-2); }
-select:focus-visible { outline-color: var(--color-focus); }
+.symptom-label { min-height: 40px; font-size: var(--text-sm); line-height: 1.45; color: var(--color-ink-2); margin: 0; }
+.symptom-label strong { color: var(--color-accent); font-weight: 600; }
+.seg { display: flex; margin-top: var(--space-xs); border-radius: var(--radius-pill); background: var(--color-sheet); box-shadow: 0 0 0 1px var(--shade-1), inset 0 1px 0 var(--hi); overflow: hidden; }
+.seg button { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 0 var(--space-xs); border-radius: 0; background: transparent; box-shadow: none; }
+.seg button:hover { background: var(--color-paper-2); }
+.seg button:active { transform: none; }
+.seg button[aria-pressed="true"][data-value="yes"] { background: var(--color-accent); color: var(--color-accent-ink); }
+.seg button[aria-pressed="true"][data-value="no"] { background: var(--color-ink); color: var(--color-paper); }
+.seg button[aria-pressed="true"][data-value="unknown"] { background: var(--color-paper-2); color: var(--color-muted); }
+.seg button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.progress-line { font-size: var(--text-sm); color: var(--color-muted); margin-bottom: var(--space-2xs); }
+.track { height: 4px; border-radius: var(--radius-pill); background: var(--color-paper-2); overflow: hidden; margin-bottom: var(--space-sm); }
+.track .fill { height: 100%; width: 100%; border-radius: var(--radius-pill); background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-short) var(--ease-out); }
 .status { background: color-mix(in oklab, var(--color-success) 12%, var(--color-sheet)); border-radius: var(--radius-inner); padding: var(--space-xs) var(--space-sm); font-weight: 600; }
 .status.wait { background: var(--color-paper-2); }
 .status.error { background: color-mix(in oklab, var(--color-error) 10%, var(--color-sheet)); }
@@ -154,7 +162,10 @@ td { max-width: 280px; overflow-wrap: break-word; }
  <section class="card">
   <h2>1. Masukan gejala</h2>
   <p class="muted small">Jawaban dapat dipilih langsung. Pilihan yang tidak dijawab dianggap Belum tahu.</p>
-  <form id="form"><div class="symptoms" id="symptoms">Memuat gejala…</div>
+  <form id="form">
+   <p class="progress-line"><span id="answerProgress">0 gejala dijawab.</span></p>
+   <div class="track" aria-hidden="true"><div class="fill" id="answerFill"></div></div>
+   <div class="symptoms" id="symptoms">Memuat gejala…</div>
    <div class="controls"><button type="submit" class="primary"><span class="rec" aria-hidden="true"><span class="rec__cap"></span></span><span>Jalankan konsultasi</span></button><button type="button" id="reset">Reset jawaban</button></div>
   </form>
   <details><summary>Perlihatkan 10 aturan IF-THEN</summary><pre id="rules"></pre></details>
@@ -185,9 +196,12 @@ const CASES=[];
 let records={};let last={};let loaded=false;
 function node(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);return n}
 function yesCodes(answers){return Object.keys(answers).filter(k=>answers[k]==='yes')}
-function statuses(){return Object.fromEntries(Array.from(document.querySelectorAll('select[data-code]')).map(e=>[e.dataset.code,e.value]))}
-function makeAnswers(c){if(c.empty)return{};if(c.invalid)return c.invalid;return Object.fromEntries(Array.from(document.querySelectorAll('select[data-code]')).map(e=>[e.dataset.code,c.yes.includes(e.dataset.code)?'yes':'no']))}
-function fill(c){document.querySelectorAll('select[data-code]').forEach(e=>e.value=c&&!c.invalid&&!c.empty?(c.yes.includes(e.dataset.code)?'yes':'no'):'unknown')}
+function setAnswer(code,value){const seg=document.querySelector('.seg[data-code="'+code+'"]');if(!seg)return;seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.value===value?'true':'false'))}
+function updateProgress(){const answers=statuses();const total=document.querySelectorAll('.seg').length;const done=Object.values(answers).filter(v=>v!=='unknown').length;$('answerProgress').textContent=done+' dari '+total+' gejala dijawab.';$('answerFill').style.transform='scaleX('+(total?done/total:0)+')'}
+function scrollToResult(){const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;$('result').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}
+function statuses(){return Object.fromEntries(Array.from(document.querySelectorAll('.seg')).map(e=>[e.dataset.code,(e.querySelector('[aria-pressed="true"]')||e.querySelector('[data-value="unknown"]')).dataset.value]))}
+function makeAnswers(c){if(c.empty)return{};if(c.invalid)return c.invalid;return Object.fromEntries(Array.from(document.querySelectorAll('.seg')).map(e=>[e.dataset.code,c.yes.includes(e.dataset.code)?'yes':'no']))}
+function fill(c){document.querySelectorAll('.seg').forEach(e=>setAnswer(e.dataset.code,c&&!c.invalid&&!c.empty?(c.yes.includes(e.dataset.code)?'yes':'no'):'unknown'));updateProgress()}
 function cleanErrorMessage(d){return String(d.message||d.status||'Kesalahan').replace(/^HTTP\s+\d+\s*[:\u2014-]\s*/i,'')}
 function textResult(http,d){if(http!==200)return`HTTP ${http}: ${cleanErrorMessage(d)}`;const p=(d.identified_disorders||[]).map(x=>x.id+' '+x.name).join(' & ')||'Belum teridentifikasi';const r=(d.fired_rules||[]).join(', ')||'Tidak ada';const f=(d.intermediate_facts||[]).map(x=>x.id).join(', ')||'Tidak ada';return`${p}; aturan: ${r}; fakta antara: ${f}`}
 function compare(c,http,d){if(http!== (c.http||200))return false;if(http===400)return d.status==='error'&&!!d.message;return same(d.fired_rules||[],c.rules)&&same((d.identified_disorders||[]).map(x=>x.id),c.p)&&same((d.intermediate_facts||[]).map(x=>x.id),c.intermediate)}
@@ -199,10 +213,11 @@ function showResult(c,answers,http,d){const box=$('result');box.replaceChildren(
  if(http===200){if(d.identified_disorders.length){for(const item of d.identified_disorders){const card=node('div');card.className='resultitem';card.append(node('b',item.id+': '+item.name));if(item.caution)card.append(node('p',item.caution));for(const a of item.advice||[])card.append(node('p','• '+a));box.append(card)}}else{box.append(node('p','Tidak ada kandidat gangguan; ini bukan bukti tanaman sehat.'))}
  box.append(node('h3','Jejak inferensi'));for(const step of d.trace||[]){const text=step.rules.length?step.rules.map(r=>r.id+' ('+r.premises.join(' + ')+') ⇒ '+r.conclusion+(r.new_fact?'':' [fakta sama]')).join('; '):'Tidak ada aturan baru terpicu';const el=node('div','Putaran '+step.round+': '+text);el.className='round';box.append(el)}}
 }
-async function consult(answers,c=null){$('status').className='status wait';$('status').textContent='Memproses jawaban…';$('pdf').disabled=true;try{const resp=await fetch('/api/consult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers})});const body=await resp.json();$('status').textContent='HTTP '+resp.status+': '+(resp.status===200?(body.message||body.status):cleanErrorMessage(body));$('status').className='status'+(resp.status===200?'':' error');$('json').textContent=JSON.stringify(body,null,2);showResult(c,answers,resp.status,body);last={answers,http:resp.status,body,text:textResult(resp.status,body)};$('copy').disabled=false;$('pdf').disabled=resp.status!==200;if(c){records[c.id]={text:last.text,ok:compare(c,resp.status,body),http:resp.status};renderRows();if(c.id==='U02'&&resp.status===200)displayU02(body)}}catch(err){$('status').className='status error';$('status').textContent='Gagal menghubungi server: '+err.message}}
-async function initialize(){try{const [kr,cr]=await Promise.all([fetch('/api/knowledge'),fetch('/api/test_cases')]);if(!kr.ok||!cr.ok)throw Error('Endpoint data tidak tersedia');const knowledge=await kr.json();CASES.push(...await cr.json());const container=$('symptoms');container.replaceChildren();for(const s of knowledge.symptoms){const div=node('div');div.className='symptom';const lbl=node('label');const strong=node('strong',s.id+': ');lbl.append(strong,document.createTextNode(s.label));const select=node('select');select.dataset.code=s.id;[['unknown','Belum tahu'],['yes','Ya'],['no','Tidak']].forEach(([v,t])=>{const option=node('option',t);option.value=v;select.append(option)});div.append(lbl,select);container.append(div)}$('rules').textContent=knowledge.rules.map(r=>r.id+': '+r.if_all.join(' AND ')+' ⇒ '+r.then).join('\n');const buttons=$('caseButtons');buttons.replaceChildren();for(const c of CASES){const b=node('button',c.id+': '+c.title);b.type='button';b.onclick=()=>{fill(c);consult(makeAnswers(c),c)};buttons.append(b)}loaded=true;renderRows()}catch(err){$('symptoms').textContent='Gagal memuat pengetahuan: '+err.message;$('caseButtons').textContent='Periksa terminal Flask dan refresh.'}}
+async function consult(answers,c=null){$('status').className='status wait';$('status').textContent='Memproses jawaban…';$('pdf').disabled=true;try{const resp=await fetch('/api/consult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers})});const body=await resp.json();$('status').textContent='HTTP '+resp.status+': '+(resp.status===200?(body.message||body.status):cleanErrorMessage(body));$('status').className='status'+(resp.status===200?'':' error');$('json').textContent=JSON.stringify(body,null,2);showResult(c,answers,resp.status,body);scrollToResult();last={answers,http:resp.status,body,text:textResult(resp.status,body)};$('copy').disabled=false;$('pdf').disabled=resp.status!==200;if(c){records[c.id]={text:last.text,ok:compare(c,resp.status,body),http:resp.status};renderRows();if(c.id==='U02'&&resp.status===200)displayU02(body)}}catch(err){$('status').className='status error';$('status').textContent='Gagal menghubungi server: '+err.message;scrollToResult()}}
+async function initialize(){try{const [kr,cr]=await Promise.all([fetch('/api/knowledge'),fetch('/api/test_cases')]);if(!kr.ok||!cr.ok)throw Error('Endpoint data tidak tersedia');const knowledge=await kr.json();CASES.push(...await cr.json());const container=$('symptoms');container.replaceChildren();for(const s of knowledge.symptoms){const div=node('div');div.className='symptom';const lbl=node('p');lbl.className='symptom-label';lbl.id='lbl-'+s.id;const strong=node('strong',s.id+': ');lbl.append(strong,document.createTextNode(s.label));const seg=node('div');seg.className='seg';seg.dataset.code=s.id;seg.setAttribute('role','group');seg.setAttribute('aria-labelledby',lbl.id);[['yes','Ya'],['no','Tidak'],['unknown','Belum tahu']].forEach(([v,t])=>{const b=node('button',t);b.type='button';b.dataset.value=v;b.setAttribute('aria-pressed',v==='unknown'?'true':'false');b.onclick=()=>{setAnswer(s.id,v);updateProgress()};seg.append(b)});div.append(lbl,seg);container.append(div)}
+updateProgress();$('rules').textContent=knowledge.rules.map(r=>r.id+': '+r.if_all.join(' AND ')+' ⇒ '+r.then).join('\n');const buttons=$('caseButtons');buttons.replaceChildren();for(const c of CASES){const b=node('button',c.id+': '+c.title);b.type='button';b.onclick=()=>{fill(c);consult(makeAnswers(c),c)};buttons.append(b)}loaded=true;renderRows()}catch(err){$('symptoms').textContent='Gagal memuat pengetahuan: '+err.message;$('caseButtons').textContent='Periksa terminal Flask dan refresh.'}}
 $('form').onsubmit=e=>{e.preventDefault();const answers=Object.fromEntries(Object.entries(statuses()).filter(([,v])=>v!=='unknown'));consult(answers)};
-$('reset').onclick=()=>{fill(null);$('status').textContent='Jawaban direset; belum ada konsultasi baru.'};
+$('reset').onclick=()=>{fill(null);last={};$('status').className='status wait';$('status').textContent='Jawaban direset; belum ada konsultasi baru.';$('result').replaceChildren(node('p','Pilih gejala atau jalankan salah satu skenario.'));$('json').textContent='Belum ada respons.';$('pdf').disabled=true;$('copy').disabled=true};
 $('copy').onclick=()=>{if(last.text)navigator.clipboard.writeText(last.text).catch(()=>alert('Salin teks hasil secara manual.'))};
 $('pdf').onclick=async()=>{if(!last.answers||last.http!==200)return;const b=$('pdf');b.disabled=true;b.textContent='Membuat PDF…';try{const r=await fetch('/api/consult/pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:last.answers})});if(!r.ok)throw Error('HTTP '+r.status);const blob=await r.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Ringkasan_Konsultasi_Cabai.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),500)}catch(err){alert('PDF gagal: '+err.message)}finally{b.disabled=false;b.textContent='Unduh Ringkasan PDF'}};
 $('csv').onclick=()=>{const heads=['Kasus','Tujuan','Masukan Ya','Aturan target','Hasil target','HTTP aktual','Hasil aktual','Status','Bukti'];const rows=[heads];for(const c of CASES){const r=records[c.id];rows.push([c.id,c.title,c.yes.join(', ')||'(tidak ada)',c.rules.join(', ')||'Tidak ada',c.http===400?'HTTP 400':c.p.join(', ')||'Belum teridentifikasi',r?r.http:'BELUM DIUJI',r?r.text:'BELUM DIUJI',r?(r.ok?'Sesuai':'Tidak sesuai'):'Belum diuji',r?'Screenshot belum diambil: '+evidenceName(c):'BELUM DIAMBIL'])}const csv='\uFEFF'+rows.map(a=>a.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Rekap_UI_Final.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)};

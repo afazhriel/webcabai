@@ -105,100 +105,267 @@ def consult():
     return jsonify({"status": "success", "answers": normalized, **outcome}), 200
 
 
+# --- Template PDF (Hallmark / Bloom) ---------------------------------------
+# Satu template yang dipakai ulang untuk setiap ringkasan konsultasi.
+# Warna diambil dari token Bloom (dikonversi oklch -> hex); font dibaca dari
+# folder fonts/ di sebelah app.py. Kalau folder font tidak ada, PDF tetap
+# jadi dengan Helvetica/Courier sebagai pengganti.
+PDF_FONTS_DIR = BASE_DIR / "fonts"
+PDF_FONTS = {
+    "Ranade": "Ranade-400.ttf",
+    "Ranade-Medium": "Ranade-500.ttf",
+    "Ranade-Bold": "Ranade-700.ttf",
+    "Gambarino": "Gambarino-400.ttf",
+    "GeistMono": "GeistMono.ttf",
+}
+PDF_FALLBACK = {
+    "Ranade": "Helvetica",
+    "Ranade-Medium": "Helvetica-Bold",
+    "Ranade-Bold": "Helvetica-Bold",
+    "Gambarino": "Helvetica",
+    "GeistMono": "Courier",
+}
+
+
+def _pdf_fonts():
+    """Daftarkan font Bloom; kembalikan nama font yang dipakai."""
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    used = {}
+    for name, filename in PDF_FONTS.items():
+        path = PDF_FONTS_DIR / filename
+        try:
+            if name not in pdfmetrics.getRegisteredFontNames() and path.is_file():
+                pdfmetrics.registerFont(TTFont(name, str(path)))
+            used[name] = name if name in pdfmetrics.getRegisteredFontNames() else PDF_FALLBACK[name]
+        except Exception:
+            used[name] = PDF_FALLBACK[name]
+    return used
+
+
+def _pdf_lede(answers, outcome):
+    """Satu kalimat hasil: nama gangguan + jumlah gejala yang dijawab ya."""
+    yes_count = sum(1 for value in answers.values() if value == "yes")
+    disorders = outcome.get("identified_disorders") or []
+    if not disorders:
+        return "Tidak ada gangguan yang cocok dengan aturan dari %d gejala yang dijawab ya." % yes_count
+    names = ["%s %s" % (d["id"], d["name"]) for d in disorders]
+    if len(names) == 1:
+        who = names[0]
+    elif len(names) == 2:
+        who = " dan ".join(names)
+    else:
+        who = ", ".join(names[:-1]) + " dan " + names[-1]
+    return "%s teridentifikasi dari %d gejala yang dijawab ya." % (who, yes_count)
 
 
 def render_consultation_pdf(answers, outcome):
     """Buat dokumen ringkasan dari hasil inferensi yang dihitung ulang.
 
-    Tidak menyimpan data pengguna di server. Halaman 1 dapat berlanjut
-    otomatis jika saran/jejak aturan terlalu panjang.
+    Kertas hangat, garis terakota, Ranade + satu momen serif Gambarino,
+    tabel garis rambut, jejak aturan di sumur gelap. Tidak menyimpan data
+    pengguna di server. Halaman 1 dapat berlanjut otomatis jika saran/jejak
+    aturan terlalu panjang.
     """
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.enums import TA_LEFT
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import cm
+    from reportlab.lib.colors import HexColor
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 
+    fonts = _pdf_fonts()
+    C = {
+        "paper": HexColor("#F9F4EE"),
+        "sheet": HexColor("#FDFAF6"),
+        "ink": HexColor("#221510"),
+        "ink2": HexColor("#3A2D27"),
+        "muted": HexColor("#6A5E56"),
+        "rule": HexColor("#DED6CE"),
+        "paper2": HexColor("#F3ECE4"),
+        "accent": HexColor("#AF4529"),
+        "umber": HexColor("#3B2921"),
+    }
     buffer = BytesIO()
     document = SimpleDocTemplate(
-        buffer, pagesize=A4, rightMargin=1.8*cm, leftMargin=1.8*cm,
-        topMargin=1.65*cm, bottomMargin=1.65*cm,
-        title="Ringkasan Konsultasi Cabai", author="Demo Sistem Pakar Cabai"
+        buffer, pagesize=A4, rightMargin=2*cm, leftMargin=2*cm,
+        topMargin=1.8*cm, bottomMargin=2*cm,
+        title="Ringkasan konsultasi cabai", author="Demo Sistem Pakar Cabai"
     )
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle(
-        name="CabaiTitle", parent=styles["Heading1"],
-        fontName="Helvetica-Bold", fontSize=14, leading=17,
-        alignment=TA_CENTER, textColor=colors.HexColor("#143d44"), spaceAfter=6
+        name="BloomTitle", parent=styles["Title"],
+        fontName=fonts["Ranade-Bold"], fontSize=20, leading=23,
+        textColor=C["ink"], alignment=TA_LEFT, spaceAfter=4
     ))
     styles.add(ParagraphStyle(
-        name="CabaiBody", parent=styles["BodyText"],
-        fontName="Helvetica", fontSize=9, leading=11.5, spaceAfter=3
+        name="BloomLede", parent=styles["BodyText"],
+        fontName=fonts["Gambarino"], fontSize=13, leading=17,
+        textColor=C["ink"], spaceAfter=2
     ))
     styles.add(ParagraphStyle(
-        name="CabaiSection", parent=styles["Heading2"],
-        fontName="Helvetica-Bold", fontSize=10.5, leading=12.5,
-        textColor=colors.HexColor("#126f77"), spaceBefore=6, spaceAfter=4
+        name="BloomMeta", parent=styles["BodyText"],
+        fontName=fonts["Ranade"], fontSize=8.5, leading=11,
+        textColor=C["muted"], spaceAfter=0
     ))
-    style=styles["CabaiBody"]
-    pieces=[Paragraph("RINGKASAN KONSULTASI TANAMAN CABAI", styles["CabaiTitle"])]
-    time=datetime.now(ZoneInfo("Asia/Jakarta")).strftime("%d-%m-%Y %H:%M WIB")
-    pieces.append(Paragraph("Waktu dibuat: " + escape(time), style))
-    pieces.append(Paragraph(
-        "<b>Catatan:</b> Identifikasi awal dari rancangan aturan. "
-        "Bukan diagnosis pasti; validasi dosen/pakar dan pemeriksaan tanaman diperlukan.", style
+    styles.add(ParagraphStyle(
+        name="BloomBody", parent=styles["BodyText"],
+        fontName=fonts["Ranade"], fontSize=9, leading=12.5,
+        textColor=C["ink"], spaceAfter=3
+    ))
+    styles.add(ParagraphStyle(
+        name="BloomSection", parent=styles["Heading2"],
+        fontName=fonts["Ranade-Bold"], fontSize=12, leading=14,
+        textColor=C["ink"], spaceBefore=10, spaceAfter=4
+    ))
+    styles.add(ParagraphStyle(
+        name="BloomDisorder", parent=styles["BodyText"],
+        fontName=fonts["Ranade-Bold"], fontSize=11, leading=13,
+        textColor=C["ink"], spaceBefore=6, spaceAfter=2
+    ))
+    styles.add(ParagraphStyle(
+        name="BloomAdvice", parent=styles["BloomBody"],
+        leftIndent=12, firstLineIndent=-12, spaceAfter=2
+    ))
+    styles.add(ParagraphStyle(
+        name="BloomTrace", parent=styles["BodyText"],
+        fontName=fonts["GeistMono"], fontSize=8, leading=11,
+        textColor=C["paper"], spaceAfter=2
+    ))
+    styles.add(ParagraphStyle(
+        name="BloomCell", parent=styles["BodyText"],
+        fontName=fonts["Ranade"], fontSize=9, leading=12,
+        textColor=C["ink"], spaceAfter=0
+    ))
+    styles.add(ParagraphStyle(
+        name="BloomCellHead", parent=styles["BodyText"],
+        fontName=fonts["Ranade-Medium"], fontSize=8.5, leading=11,
+        textColor=C["muted"], spaceAfter=0
+    ))
+    styles.add(ParagraphStyle(
+        name="BloomCode", parent=styles["BodyText"],
+        fontName=fonts["Ranade-Medium"], fontSize=9, leading=12,
+        textColor=C["accent"], spaceAfter=0
+    ))
+    styles.add(ParagraphStyle(
+        name="BloomAnswerYes", parent=styles["BloomCell"],
+        fontName=fonts["Ranade-Medium"], textColor=C["accent"]
+    ))
+    styles.add(ParagraphStyle(
+        name="BloomAnswerUnknown", parent=styles["BloomCell"],
+        textColor=C["muted"]
     ))
 
-    pieces.append(Paragraph("Jawaban Gejala", styles["CabaiSection"]))
-    symptom_lookup={item["id"]:item["label"] for item in KNOWLEDGE["symptoms"]}
-    rows=[["Kode", "Gejala", "Jawaban"]]
+    def on_page(canvas, doc):
+        canvas.saveState()
+        canvas.setFillColor(C["paper"])
+        canvas.rect(0, 0, A4[0], A4[1], stroke=0, fill=1)
+        canvas.setStrokeColor(C["accent"])
+        canvas.setLineWidth(1.5)
+        canvas.line(2*cm, A4[1] - 1.1*cm, A4[0] - 2*cm, A4[1] - 1.1*cm)
+        canvas.setStrokeColor(C["rule"])
+        canvas.setLineWidth(0.75)
+        canvas.line(2*cm, 1.35*cm, A4[0] - 2*cm, 1.35*cm)
+        canvas.setFont(fonts["Ranade"], 7.5)
+        canvas.setFillColor(C["muted"])
+        canvas.drawString(2*cm, 0.95*cm,
+                          "Aturan dari basis pengetahuan demo. Rancangan literatur, belum divalidasi dosen/pakar.")
+        canvas.drawRightString(A4[0] - 2*cm, 0.95*cm, "Halaman %d" % doc.page)
+        canvas.restoreState()
+
+    pieces = []
+    pieces.append(Paragraph("Ringkasan konsultasi cabai", styles["BloomTitle"]))
+    pieces.append(Paragraph(escape(_pdf_lede(answers, outcome)), styles["BloomLede"]))
+    time = datetime.now(ZoneInfo("Asia/Jakarta")).strftime("%d-%m-%Y %H:%M WIB")
+    pieces.append(Paragraph(
+        "Dibuat %s · Demo Sistem Pakar Cabai · %d gejala ditanyakan." % (escape(time), len(answers)),
+        styles["BloomMeta"]))
+    pieces.append(Spacer(1, 8))
+    note = Table([[Paragraph(
+        "Identifikasi awal, bukan diagnosis pasti. Aturan bersifat rancangan "
+        "literatur dan tetap memerlukan tinjauan dosen/pakar. Tidak ada hasil "
+        "bukan berarti tanaman sehat.", styles["BloomBody"])]],
+        colWidths=[A4[0] - 4*cm])
+    note.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), C["paper2"]),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+        ("ROUNDEDCORNERS", [6, 6, 6, 6]),
+    ]))
+    pieces.append(note)
+
+    pieces.append(Paragraph("Jawaban gejala", styles["BloomSection"]))
+    symptom_lookup = {item["id"]: item["label"] for item in KNOWLEDGE["symptoms"]}
+    rows = [[Paragraph("Kode", styles["BloomCellHead"]),
+             Paragraph("Gejala", styles["BloomCellHead"]),
+             Paragraph("Jawaban", styles["BloomCellHead"])]]
     for code in sorted(answers):
-        rows.append([code, Paragraph(escape(symptom_lookup.get(code,code)),style),
-                     {"yes":"Ya","no":"Tidak","unknown":"Belum tahu"}[answers[code]]])
-    table=Table(rows,colWidths=[1.55*cm,12.9*cm,2.95*cm],repeatRows=1,hAlign="LEFT")
+        answer = answers[code]
+        label = {"yes": "Ya", "no": "Tidak", "unknown": "Belum tahu"}[answer]
+        answer_style = (styles["BloomAnswerYes"] if answer == "yes"
+                        else styles["BloomAnswerUnknown"] if answer == "unknown"
+                        else styles["BloomCell"])
+        rows.append([Paragraph(escape(code), styles["BloomCode"]),
+                     Paragraph(escape(symptom_lookup.get(code, code)), styles["BloomCell"]),
+                     Paragraph(label, answer_style)])
+    table = Table(rows, colWidths=[1.6*cm, 12.4*cm, 3.0*cm], repeatRows=1, hAlign="LEFT")
     table.setStyle(TableStyle([
-        ("BACKGROUND",(0,0),(-1,0),colors.HexColor("#e1f4f1")),
-        ("TEXTCOLOR",(0,0),(-1,0),colors.HexColor("#173744")),
-        ("GRID",(0,0),(-1,-1),0.35,colors.HexColor("#c6d9dc")),
-        ("VALIGN",(0,0),(-1,-1),"TOP"),
-        ("LEFTPADDING",(0,0),(-1,-1),6),
-        ("RIGHTPADDING",(0,0),(-1,-1),6),
-        ("TOPPADDING",(0,0),(-1,-1),2.5),
-        ("BOTTOMPADDING",(0,0),(-1,-1),2.5)
+        ("LINEBELOW", (0, 0), (-1, 0), 0.75, C["rule"]),
+        ("LINEBELOW", (0, 0), (-1, -2), 0.4, C["rule"]),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 2),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
     ]))
     pieces.append(table)
 
-    pieces.append(Paragraph("Hasil Identifikasi",styles["CabaiSection"]))
-    disorders=outcome["identified_disorders"]
+    pieces.append(Paragraph("Hasil identifikasi", styles["BloomSection"]))
+    disorders = outcome["identified_disorders"]
     if not disorders:
         pieces.append(Paragraph(
             "Tidak ada kandidat gangguan yang cocok dengan aturan. "
-            "Hal ini <b>bukan</b> bukti tanaman sehat.",style))
+            "Hal ini bukan bukti tanaman sehat.", styles["BloomBody"]))
     else:
         for d in disorders:
             pieces.append(Paragraph(
-                "<b>"+escape(d["id"]+" - "+d["name"])+"</b>",style))
+                escape(d["id"] + ": " + d["name"]), styles["BloomDisorder"]))
             if d.get("caution"):
-                pieces.append(Paragraph(escape(d["caution"]),style))
-            for advice in d.get("advice",[]):
-                pieces.append(Paragraph("- "+escape(advice),style))
+                pieces.append(Paragraph(escape(d["caution"]), styles["BloomBody"]))
+            for advice in d.get("advice", []):
+                pieces.append(Paragraph("• " + escape(advice), styles["BloomAdvice"]))
 
-    pieces.append(Paragraph("Penelusuran Aturan",styles["CabaiSection"]))
+    pieces.append(Paragraph("Penelusuran aturan", styles["BloomSection"]))
+    trace_lines = []
     for step in outcome["trace"]:
         if not step["rules"]:
-            pieces.append(Paragraph(
-                "Putaran "+str(step["round"])+": tidak ada aturan baru yang cocok; berhenti.",style))
+            trace_lines.append(
+                "Putaran %d: tidak ada aturan baru yang cocok; berhenti." % step["round"])
         else:
             for rule in step["rules"]:
-                line=("Putaran "+str(step["round"])+" | "+rule["id"]+": "+
-                      " AND ".join(rule["premises"])+" menghasilkan "+rule["conclusion"])
+                line = ("Putaran %d: %s (%s) menghasilkan %s" % (
+                    step["round"], rule["id"], " + ".join(rule["premises"]), rule["conclusion"]))
                 if not rule["new_fact"]:
-                    line+=" (fakta sudah ada)"
-                pieces.append(Paragraph(escape(line),style))
-    pieces.append(Spacer(1,3))
-    pieces.append(Paragraph("Basis pengetahuan: data/knowledge.json (rancangan belum divalidasi dosen/pakar).",style))
-    document.build(pieces)
+                    line += " (fakta sudah ada)"
+                trace_lines.append(line)
+    if not trace_lines:
+        trace_lines = ["Tidak ada jejak aturan."]
+    trace_data = [[Paragraph(escape(line), styles["BloomTrace"])] for line in trace_lines]
+    trace_table = Table(trace_data, colWidths=[A4[0] - 4*cm - 20], hAlign="LEFT")
+    trace_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), C["umber"]),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 2),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        ("TOPPADDING", (0, 0), (-1, 0), 8),
+        ("BOTTOMPADDING", (0, -1), (-1, -1), 8),
+        ("ROUNDEDCORNERS", [6, 6, 6, 6]),
+    ]))
+    pieces.append(trace_table)
+    document.build(pieces, onFirstPage=on_page, onLaterPages=on_page)
     buffer.seek(0)
     return buffer
 
